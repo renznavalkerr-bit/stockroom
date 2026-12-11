@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stockroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#1d1a16;--mute:#6f675c;--line:#e4dccd;--accent:#ff5a36;--ok:#1f9d61;--okbg:#e3f5ea;--warn:#b7791f;--warnbg:#fdf1dc;--bad:#c53030;--badbg:#fde4e4;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "DM Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+.pill{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:500;background:#eee7da;color:var(--mute)}
+.pill.on{background:var(--okbg);color:var(--ok)}
+.sp{flex:1}
+.btn{border:1px solid var(--ink);background:var(--card);padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f1ebdf}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#000}
+.btn.hot{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;padding:20px 24px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:18px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input.t,select.t,textarea.t{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px}
+textarea.t{min-height:220px;resize:vertical;font-size:14px}
+input.t:focus,select.t:focus,textarea.t:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.seg{display:flex;background:#eee7da;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:7px 8px;border-radius:8px;cursor:pointer;font-weight:500;font-size:14px}
+.seg button.on{background:var(--card);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.side{display:flex;flex-direction:column;gap:20px}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.msg.err{background:var(--badbg);color:var(--bad)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.info{background:#eee7da;color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:50px 20px}
+.empty b{display:block;color:var(--ink);font-family:"Bricolage Grotesque";font-size:20px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.off td{opacity:.45}
+.line{font-size:13px;color:var(--mute);max-width:220px;word-break:break-word}
+.line b{display:block;color:var(--ink);font-size:14px}
+.act{border:0;border-radius:99px;padding:5px 11px;font-weight:700;font-size:12px;cursor:pointer}
+.act.restock{background:var(--okbg);color:var(--ok)}
+.act.soldout{background:var(--badbg);color:var(--bad)}
+.act.skip{background:#eee7da;color:var(--mute)}
+.m{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px}
+.m input{margin-top:3px;accent-color:var(--accent)}
+.m small{color:var(--mute)}
+.st{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.st.ACTIVE{background:var(--okbg);color:var(--ok)}
+.st.DRAFT{background:#eee7da;color:var(--mute)}
+.st.ARCHIVED{background:var(--badbg);color:var(--bad)}
+.score{font-size:11px;color:var(--mute)}
+.none{color:var(--warn);font-size:13px;font-weight:700}
+.sugg{font-size:13px;color:var(--mute);margin-top:4px}
+.sugg button{border:1px dashed var(--line);background:none;border-radius:7px;padding:2px 8px;margin:3px 4px 0 0;cursor:pointer;font-size:13px}
+.add{margin-top:6px;width:100%;max-width:280px;font-size:13px;padding:6px 9px}
+input.t.qty{width:80px;padding:6px 8px;font-size:14px}
+.bar{position:sticky;bottom:0;background:var(--ink);color:#fff;border-radius:var(--r);padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.bar .sum{flex:1;min-width:200px}
+.bar .btn{border-color:#fff}
+.bar .btn.ghost{background:none;color:#fff;border-color:#555}
+.prog{height:6px;background:#eee7da;border-radius:99px;overflow:hidden;margin-top:12px}
+.prog div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.res{font-size:14px}
+.res li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}
+.res ul{padding:0;margin:8px 0 0}
+.res .e{color:var(--bad)}
+.runs li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;list-style:none}
+.runs ul{padding:0;margin:0}
+.runs .when{flex:1}
+.runs small{color:var(--mute);display:block}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(520px,94vw);background:var(--card)}
+dialog::backdrop{background:rgba(29,26,22,.45)}
+.hint{font-size:12px;color:var(--mute);margin-top:5px}
+.tablewrap{overflow-x:auto}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:14px}.top{padding:12px 14px}td,th{padding:10px 6px}.line{max-width:none}}
+@media (max-width:600px){
+  .top{position:static}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:10px 0}
+  td{border:0;padding:4px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><i>S</i>Stockroom</div>
+  <span class="pill" id="storePill">Not connected</span>
+  <span class="pill" id="countPill" hidden></span>
+  <div class="sp"></div>
+  <button class="btn ghost" id="syncBtn">Sync products</button>
+  <button class="btn" id="settingsBtn">Settings</button>
+</header>
+
+<main>
+  <div class="side">
+    <section class="card">
+      <h2>The warehouse list</h2>
+      <p class="sub">Paste it as it came: one product per line. Words like "sold out" or "back in stock" are picked up for you. CSV with a sku or title column works too.</p>
+      <textarea class="t" id="list" placeholder="Cola Bottles - sold out
+Fizzy Blue Raspberry Bottles back in stock x40
+Strawberry Pencils OOS
+Jelly Babies restock (25)"></textarea>
+      <div class="row" style="margin-top:8px">
+        <label class="btn ghost sm" style="cursor:pointer">Upload CSV<input type="file" id="csv" accept=".csv,.txt" hidden></label>
+        <span class="hint" id="csvName"></span>
+      </div>
+      <label class="f">Lines with no keyword are</label>
+      <div class="seg" id="modeSeg">
+        <button data-v="soldout" class="on">Sold out</button>
+        <button data-v="restock">Back in stock</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="matchBtn">Match products</button>
+      </div>
+      <div id="matchMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>What happens</h2>
+      <label class="f">Sold-out sweets</label>
+      <div class="seg" id="soldSeg">
+        <button data-v="draft" class="on">Set to draft</button>
+        <button data-v="zero">Stock to 0</button>
+        <button data-v="both">Both</button>
+      </div>
+      <p class="hint" id="soldHint">Hides it from the shop and the mix builder.</p>
+      <label class="f">Back-in-stock sweets</label>
+      <label class="check"><input type="checkbox" id="activate" checked> Set to active</label>
+      <div class="row" style="margin-top:8px">
+        <label class="check" style="margin:0"><input type="checkbox" id="setQty"> Set stock to</label>
+        <input class="t qty" id="defQty" type="number" min="0" value="50">
+      </div>
+      <p class="hint">A number on the line (x40, qty 40, (40)) wins over this.</p>
+    </section>
+
+    <section class="card runs">
+      <h2>History</h2>
+      <p class="sub">Every apply is saved here, so you can undo it.</p>
+      <ul id="runs"><li class="hint">No runs yet.</li></ul>
+      <div id="undoMsg"></div>
+    </section>
+  </div>
+
+  <section class="card" id="previewCard">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Preview</h2><p class="sub" style="margin:0">Nothing changes in your shop until you press Apply.</p></div>
+      <div class="row" id="bulk" hidden>
+        <button class="btn sm ghost" id="tickAll">Tick best matches</button>
+        <button class="btn sm ghost" id="clearAll">Untick all</button>
+      </div>
+    </div>
+    <div id="previewBody">
+      <div class="empty"><b>Paste a list to start</b>Connect your store in Settings, sync your products, then paste the warehouse message on the left.</div>
+    </div>
+    <div class="bar" id="applyBar" hidden>
+      <div class="sum" id="sum"></div>
+      <div class="row" id="applyIdle"><button class="btn hot" id="applyBtn">Apply</button></div>
+      <div class="row" id="applyConfirm" hidden>
+        <span id="confirmText"></span>
+        <button class="btn hot" id="yesBtn">Yes, apply</button>
+        <button class="btn ghost" id="noBtn">Cancel</button>
+      </div>
+    </div>
+    <div id="applyProg" hidden><div class="prog"><div id="progFill"></div></div></div>
+    <div id="results" class="res"></div>
+  </section>
+</main>
+
+<datalist id="allProducts"></datalist>
+
+<dialog id="settings">
+  <h2>Connect your store</h2>
+  <p class="sub">Uses an Admin API token from a custom app you create in your Shopify admin. The README walks through it. The token stays on this computer.</p>
+  <label class="f" for="domain">Store address</label>
+  <input class="t" id="domain" placeholder="your-store.myshopify.com">
+  <label class="f" for="token">Admin API access token</label>
+  <input class="t" id="token" type="password" autocomplete="off" placeholder="shpat_…">
+  <p class="hint" id="tokenHint"></p>
+  <label class="f" for="apiv">API version</label>
+  <input class="t" id="apiv" placeholder="2026-10">
+  <div class="row" style="margin-top:16px">
+    <button class="btn primary" id="saveBtn">Save and test</button>
+    <button class="btn ghost" id="closeBtn">Close</button>
+  </div>
+  <div id="setMsg"></div>
+  <div id="locWrap" hidden>
+    <label class="f" for="loc">Stock location (for stock numbers)</label>
+    <select class="t" id="loc"></select>
+  </div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cfg = {}, rows = [], products = [], mode = "soldout", soldMode = "draft";
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok || d.error) throw new Error(d.error || "Something went wrong");
+  return d;
+}
+function msg(el, text, kind="err") { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+async function poll(id, onTick) {
+  while (true) {
+    const j = await api("/api/jobs/" + id);
+    onTick && onTick(j);
+    if (j.status === "done" || j.status === "error") return j;
+    await new Promise(r => setTimeout(r, 600));
+  }
+}
+function seg(id, cb) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle("on", x === b));
+    cb(b.dataset.v);
+  });
+}
+seg("#modeSeg", v => mode = v);
+seg("#soldSeg", v => { soldMode = v; $("#soldHint").textContent = {draft:"Hides it from the shop and the mix builder.", zero:"Keeps it live but shows it as sold out.", both:"Hidden and zeroed. Cleanest for long gaps."}[v]; refreshSum(); });
+
+// ---------- config & sync
+async function loadConfig() {
+  cfg = await api("/api/config");
+  $("#storePill").textContent = cfg.shopName ? cfg.shopName : (cfg.hasToken ? cfg.domain : "Not connected");
+  $("#storePill").classList.toggle("on", !!cfg.hasToken);
+  $("#countPill").hidden = !cfg.productCount;
+  $("#countPill").textContent = `${cfg.productCount} products` + (cfg.syncedAt ? ` · synced ${cfg.syncedAt.replace("T"," ").slice(0,16)}` : "");
+  $("#domain").value = cfg.domain || "";
+  $("#apiv").value = cfg.apiVersion || "";
+  $("#tokenHint").textContent = cfg.hasToken ? "A token is saved. Leave this blank to keep it." : "";
+  if (cfg.productCount) loadProducts();
+}
+async function loadProducts() {
+  products = await api("/api/products");
+  $("#allProducts").innerHTML = products.map(p => `<option value="${esc(p.title)}">`).join("");
+}
+async function loadLocations() {
+  try {
+    const locs = await api("/api/locations");
+    $("#loc").innerHTML = `<option value="">Choose a location</option>` + locs.map(l => `<option value="${esc(l.id)}" ${l.id===cfg.locationId?"selected":""}>${esc(l.name)}</option>`).join("");
+    $("#locWrap").hidden = false;
+    if (!cfg.locationId && locs.length === 1) { $("#loc").value = locs[0].id; saveLoc(); }
+  } catch (e) { msg("#setMsg", e.message); }
+}
+async function saveLoc() {
+  try { cfg = {...cfg, ...(await api("/api/config", {locationId: $("#loc").value, test:false}))}; msg("#setMsg", "Location saved.", "ok"); }
+  catch (e) { msg("#setMsg", e.message); }
+}
+$("#loc").addEventListener("change", saveLoc);
+$("#settingsBtn").onclick = () => { $("#settings").showModal(); if (cfg.hasToken) loadLocations(); };
+$("#closeBtn").onclick = () => $("#settings").close();
+$("#saveBtn").onclick = async () => {
+  $("#saveBtn").disabled = true; msg("#setMsg", "Checking with Shopify…", "info");
+  try {
+    const body = {domain: $("#domain").value, apiVersion: $("#apiv").value};
+    if ($("#token").value.trim()) body.token = $("#token").value.trim();
+    await api("/api/config", body);
+    $("#token").value = "";
+    await loadConfig();
+    msg("#setMsg", `Connected to ${cfg.shopName || cfg.domain}.`, "ok");
+    loadLocations();
+  } catch (e) { msg("#setMsg", e.message); }
+  $("#saveBtn").disabled = false;
+};
+$("#syncBtn").onclick = async () => {
+  const b = $("#syncBtn"); b.disabled = true; b.textContent = "Syncing…";
+  try {
+    const {id} = await api("/api/sync", {});
+    const j = await poll(id, j => { if (j.progress) b.textContent = `Syncing… ${j.progress}`; });
+    if (j.status === "error") throw new Error(j.error);
+    await loadConfig();
+    msg("#matchMsg", `${j.count} products loaded.`, "ok");
+  } catch (e) { msg("#matchMsg", e.message); }
+  b.disabled = false; b.textContent = "Sync products";
+};
+
+// ---------- CSV
+$("#csv").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("#list").value = await f.text(); $("#csvName").textContent = f.name;
+};
+
+// ---------- match & preview
+$("#matchBtn").onclick = async () => {
+  msg("#matchMsg", "");
+  try {
+    const res = await api("/api/match", {text: $("#list").value, mode});
+    rows = res.map(r => ({...r, skip:false, qty: r.qty}));
+    $("#results").innerHTML = "";
+    render();
+  } catch (e) { msg("#matchMsg", e.message); }
+};
+function render() {
+  if (!rows.length) return;
+  $("#bulk").hidden = false;
+  $("#previewBody").innerHTML = `<div class="tablewrap"><table>
+    <thead><tr><th>From the list</th><th>Do</th><th>Your products</th><th>Stock</th></tr></thead>
+    <tbody>${rows.map((r, i) => {
+      const act = r.skip ? "skip" : r.action;
+      const matches = r.matches.map((m, j) => `<label class="m"><input type="checkbox" data-r="${i}" data-m="${j}" ${m.checked?"checked":""}>
+        <span>${esc(m.title)}<span class="st ${esc(m.status)}">${esc(m.status.toLowerCase())}</span>
+        ${m.score < 1 ? `<span class="score"> ${Math.round(m.score*100)}%</span>` : ""}</span></label>`).join("");
+      const none = r.matches.length ? "" : `<div class="none">No confident match</div>`;
+      const sugg = r.suggestions && r.suggestions.length ? `<div class="sugg">Did you mean ${r.suggestions.map(s => `<button data-r="${i}" data-add="${esc(s.id)}">${esc(s.title)}</button>`).join("")}</div>` : "";
+      const showQty = r.action === "restock";
+      return `<tr class="${r.skip?"off":""}">
+        <td class="line"><b>${esc(r.name)}</b>${r.line !== r.name ? esc(r.line) : ""}</td>
+        <td><button class="act ${act}" data-toggle="${i}" title="Click to change">${{restock:"Back in", soldout:"Sold out", skip:"Skip"}[act]}</button></td>
+        <td>${matches}${none}${sugg}<input class="t add" list="allProducts" data-addname="${i}" placeholder="+ add another product"></td>
+        <td>${showQty ? `<input class="t qty" type="number" min="0" data-qty="${i}" value="${r.qty ?? ""}" placeholder="—">` : `<span class="hint">${soldMode==="draft"?"—":"0"}</span>`}</td>
+      </tr>`;
+    }).join("")}</tbody></table></div>`;
+  $("#applyBar").hidden = false;
+  resetConfirm();
+  refreshSum();
+}
+$("#previewBody").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.toggle !== undefined) {
+    const r = rows[+t.dataset.toggle];
+    if (r.skip) { r.skip = false; r.action = "restock"; }
+    else if (r.action === "restock") r.action = "soldout";
+    else r.skip = true;
+    render();
+  } else if (t.dataset.add) {
+    addMatch(+t.dataset.r, products.find(p => p.id === t.dataset.add));
+  }
+});
+$("#previewBody").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.m !== undefined) { rows[+t.dataset.r].matches[+t.dataset.m].checked = t.checked; refreshSum(); resetConfirm(); }
+  if (t.dataset.qty !== undefined) { rows[+t.dataset.qty].qty = t.value === "" ? null : Math.max(0, parseInt(t.value)); refreshSum(); }
+  if (t.dataset.addname !== undefined) {
+    const p = products.find(p => p.title.toLowerCase() === t.value.trim().toLowerCase());
+    if (p) addMatch(+t.dataset.addname, p); else if (t.value) { t.value = ""; t.placeholder = "Pick a name from the list"; }
+  }
+});
+function addMatch(i, p) {
+  if (!p) return;
+  const r = rows[i], have = r.matches.find(m => m.id === p.id);
+  if (have) have.checked = true;
+  else r.matches.push({id:p.id, title:p.title, status:p.status, score:1, checked:true});
+  r.suggestions = [];
+  setTimeout(render, 0);  // let the input finish its own events before redrawing
+}
+$("#tickAll").onclick = () => { rows.forEach(r => r.matches.forEach((m, j) => m.checked = j === 0 || m.score >= .85)); render(); };
+$("#clearAll").onclick = () => { rows.forEach(r => r.matches.forEach(m => m.checked = false)); render(); };
+
+function changes() {
+  const out = [];
+  rows.forEach(r => { if (!r.skip) r.matches.filter(m => m.checked).forEach(m => out.push({productId:m.id, title:m.title, action:r.action, qty:r.qty, line:r.line})); });
+  const seen = new Map(); out.forEach(c => seen.set(c.productId, c));
+  return [...seen.values()];
+}
+function options() {
+  return {soldOut: soldMode, restockActivate: $("#activate").checked,
+          restockQty: $("#setQty").checked ? Math.max(0, parseInt($("#defQty").value || "0")) : null};
+}
+function refreshSum() {
+  if (!rows.length) return;
+  const c = changes(), back = c.filter(x => x.action==="restock").length, sold = c.length - back;
+  const unmatched = rows.filter(r => !r.skip && !r.matches.some(m => m.checked)).length;
+  $("#sum").innerHTML = `<b>${c.length} product${c.length===1?"":"s"}</b> · ${back} back in · ${sold} sold out` + (unmatched ? ` · <span style="color:#ffb59f">${unmatched} line${unmatched===1?"":"s"} not matched</span>` : "");
+  $("#applyBtn").disabled = !c.length;
+}
+["#activate","#setQty","#defQty"].forEach(s => $(s).addEventListener("change", resetConfirm));
+function resetConfirm() { $("#applyIdle").hidden = false; $("#applyConfirm").hidden = true; }
+$("#applyBtn").onclick = () => {
+  const c = changes(), o = options();
+  const bits = [];
+  const back = c.filter(x => x.action === "restock").length, sold = c.length - back;
+  if (sold) bits.push(`${sold} sold out → ${{draft:"draft",zero:"stock 0",both:"draft + stock 0"}[o.soldOut]}`);
+  if (back) bits.push(`${back} back in → ${o.restockActivate ? "active" : "status unchanged"}`);
+  $("#confirmText").textContent = `Change ${c.length} product${c.length===1?"":"s"} in ${cfg.shopName || "your shop"}? ${bits.join(", ")}.`;
+  $("#applyIdle").hidden = true; $("#applyConfirm").hidden = false;
+};
+$("#noBtn").onclick = resetConfirm;
+$("#yesBtn").onclick = async () => {
+  $("#yesBtn").disabled = true; $("#applyProg").hidden = false; $("#progFill").style.width = "0";
+  try {
+    const {id} = await api("/api/apply", {changes: changes(), options: options()});
+    const j = await poll(id, j => $("#progFill").style.width = (j.progress || 0) + "%");
+    showResults(j, "Applied");
+    rows = []; $("#applyBar").hidden = true; $("#bulk").hidden = true;
+    $("#previewBody").innerHTML = "";
+    await loadConfig(); loadRuns();
+  } catch (e) { $("#results").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  $("#yesBtn").disabled = false; $("#applyProg").hidden = true; resetConfirm();
+};
+function showResults(j, label) {
+  const es = j.entries || [];
+  const bad = es.filter(e => e.error).length;
+  $("#results").innerHTML = (j.status === "error" ? `<div class="msg err">${esc(j.error)}</div>` : `<div class="msg ${bad?"err":"ok"}">${label}: ${es.length - bad} done${bad?`, ${bad} failed`:""}.</div>`)
+    + `<ul>${es.map(e => `<li><b>${esc(e.title)}</b> · ${e.error ? `<span class="e">${esc(e.error)}</span>` : esc((e.done||[]).join(", "))}</li>`).join("")}</ul>`;
+}
+
+// ---------- history & undo
+async function loadRuns() {
+  const runs = await api("/api/runs");
+  $("#runs").innerHTML = runs.length ? runs.map(r => `<li><span class="when">${esc(r.at.replace("T"," ").slice(0,16))}
+    <small>${r.soldout} sold out · ${r.restocked} back in${r.errors?` · ${r.errors} failed`:""}${r.undone?" · undone":""}</small></span>
+    ${r.undone ? "" : `<button class="btn sm ghost" data-undo="${esc(r.id)}">Undo</button>`}</li>`).join("") : `<li class="hint">No runs yet.</li>`;
+}
+$("#runs").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.undo && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Sure? Undo"; b.classList.add("hot"); return; }
+  if (b.dataset.undo) {
+    b.disabled = true; b.textContent = "Undoing…";
+    try {
+      const {id} = await api("/api/undo", {runId: b.dataset.undo});
+      const j = await poll(id);
+      showResults(j, "Undone");
+      if (j.status === "error") msg("#undoMsg", j.error);
+    } catch (err) { msg("#undoMsg", err.message); }
+    loadRuns(); loadConfig();
+  }
+});
+
+loadConfig().then(() => { if (!cfg.hasToken) $("#settings").showModal(); });
+loadRuns();
+</script>
+</body>
+</html>
