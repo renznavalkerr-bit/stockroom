@@ -56,7 +56,7 @@ Your browser opens Stockroom. In **Settings**, enter your `.myshopify.com` addre
 - Undo restores the numbers from before the run. If an order came in between, check that product's stock afterwards.
 - Shopify's API version is set to `2026-10`. If Shopify retires it, change it in Settings.
 
-## How it works (for the portfolio)
+## How it works
 
 - Python standard-library web server (`http.server`), bound to `127.0.0.1` only. No frameworks, no dependencies.
 - Shopify **Admin GraphQL API**: cursor-paginated product sync, `productUpdate` for status, `inventorySetQuantities` for stock, automatic retry when Shopify throttles.
